@@ -1,0 +1,25 @@
+name: CI
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: { go-version: '1.23.x' }
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - run: test -z "$(gofmt -l api worker internal)"
+      - run: go test ./...
+      - run: cd web && npm ci && npm run lint && npm run build
+  chaos:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: LEASE_DURATION=5s RECOVERY_INTERVAL=1s docker compose -f deploy/docker-compose.yml up -d --build --wait
+      - run: API_URL=http://localhost:8088 DURATION=8s RATE=3 bash load/chaos.sh
+      - run: docker compose -f deploy/docker-compose.yml logs --no-color api worker
+        if: always()
+      - run: docker compose -f deploy/docker-compose.yml down -v
+        if: always()

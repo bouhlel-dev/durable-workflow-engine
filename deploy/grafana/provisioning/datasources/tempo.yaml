@@ -1,0 +1,12 @@
+apiVersion: 1
+datasources:
+  - name: Tempo
+    uid: workflow-tempo
+    type: tempo
+    access: proxy
+    url: http://tempo:3200
+    editable: true
+    jsonData:
+      httpMethod: GET
+      nodeGraph:
+        enabled: true

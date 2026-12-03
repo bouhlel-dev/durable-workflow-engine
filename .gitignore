@@ -1,0 +1,14 @@
+.env
+.idea/
+.vscode/
+bin/
+coverage.out
+web/node_modules/
+web/dist/
+web/tsconfig.tsbuildinfo
+load/latest-summary.json
+runs_probe.json
+tempo_probe.json
+trace_api.json
+trace_j.json
+tmp-smoke-*.json

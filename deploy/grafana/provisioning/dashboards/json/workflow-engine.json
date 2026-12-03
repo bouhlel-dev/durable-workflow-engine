@@ -1,0 +1,196 @@
+{
+  "annotations": { "list": [] },
+  "editable": true,
+  "graphTooltip": 1,
+  "id": null,
+  "uid": "workflow-engine",
+  "title": "Workflow Engine",
+  "tags": ["workflow-engine", "durable-execution"],
+  "timezone": "browser",
+  "refresh": "5s",
+  "time": { "from": "now-30m", "to": "now" },
+  "templating": {
+    "list": [
+      {
+        "name": "activity",
+        "label": "Activity",
+        "type": "query",
+        "datasource": { "type": "prometheus", "uid": "workflow-prometheus" },
+        "query": "label_values(workflow_step_attempts_total, activity)",
+        "refresh": 1,
+        "includeAll": true,
+        "multi": false,
+        "allValue": ".*",
+        "current": { "selected": true, "text": "All", "value": "$__all" },
+        "hide": 0
+      }
+    ]
+  },
+  "panels": [
+    { "type": "row", "id": 100, "title": "Control plane (Postgres projection)", "collapsed": false, "gridPos": { "h": 1, "w": 24, "x": 0, "y": 0 } },
+    {
+      "type": "stat", "id": 1, "title": "Queued", "description": "Runs accepted and waiting for a worker.",
+      "datasource": { "type": "prometheus", "uid": "workflow-prometheus" },
+      "targets": [{ "refId": "A", "expr": "sum(workflow_runs_total{status=\"queued\"})", "instant": true }],
+      "gridPos": { "h": 5, "w": 3, "x": 0, "y": 1 },
+      "fieldConfig": { "defaults": { "unit": "short", "color": { "mode": "fixed", "fixedColor": "#9d782e" } }, "overrides": [] },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "value", "graphMode": "none", "textMode": "value" }
+    },
+    {
+      "type": "stat", "id": 2, "title": "Scheduled", "description": "Delayed starts and cron fires not yet due.",
+      "datasource": { "type": "prometheus", "uid": "workflow-prometheus" },
+      "targets": [{ "refId": "A", "expr": "sum(workflow_runs_total{status=\"scheduled\"})", "instant": true }],
+      "gridPos": { "h": 5, "w": 3, "x": 3, "y": 1 },
+      "fieldConfig": { "defaults": { "unit": "short", "color": { "mode": "fixed", "fixedColor": "#5b7fa6" } }, "overrides": [] },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "value", "graphMode": "none", "textMode": "value" }
+    },
+    {
+      "type": "stat", "id": 3, "title": "Running", "description": "Runs with at least one leased step.",
+      "datasource": { "type": "prometheus", "uid": "workflow-prometheus" },
+      "targets": [{ "refId": "A", "expr": "sum(workflow_runs_total{status=\"running\"})", "instant": true }],
+      "gridPos": { "h": 5, "w": 3, "x": 6, "y": 1 },
+      "fieldConfig": { "defaults": { "unit": "short", "color": { "mode": "fixed", "fixedColor": "#238b68" } }, "overrides": [] },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "value", "graphMode": "area", "textMode": "value" }
+    },
+    {
+      "type": "stat", "id": 4, "title": "Succeeded",
+      "datasource": { "type": "prometheus", "uid": "workflow-prometheus" },
+      "targets": [{ "refId": "A", "expr": "sum(workflow_runs_total{status=\"succeeded\"})", "instant": true }],
+      "gridPos": { "h": 5, "w": 3, "x": 9, "y": 1 },
+      "fieldConfig": { "defaults": { "unit": "short", "color": { "mode": "fixed", "fixedColor": "#238b68" } }, "overrides": [] },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "value", "graphMode": "none", "textMode": "value" }
+    },
+    {
+      "type": "stat", "id": 5, "title": "Failed",
+      "datasource": { "type": "prometheus", "uid": "workflow-prometheus" },
+      "targets": [{ "refId": "A", "expr": "sum(workflow_runs_total{status=\"failed\"})", "instant": true }],
+      "gridPos": { "h": 5, "w": 3, "x": 12, "y": 1 },
+      "fieldConfig": { "defaults": { "unit": "short", "color": { "mode": "fixed", "fixedColor": "#c85e48" } }, "overrides": [] },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "value", "graphMode": "none", "textMode": "value" }
+    },
+    {
+      "type": "stat", "id": 6, "title": "Ready tasks", "description": "Unclaimed rows in task_queue — the backlog workers drain.",
+      "datasource": { "type": "prometheus", "uid": "workflow-prometheus" },
+      "targets": [{ "refId": "A", "expr": "max(workflow_queue_depth)", "instant": true }],
+      "gridPos": { "h": 5, "w": 3, "x": 15, "y": 1 },
+      "fieldConfig": { "defaults": { "unit": "short", "color": { "mode": "fixed", "fixedColor": "#9d782e" }, "thresholds": { "mode": "absolute", "steps": [{ "color": "#238b68", "value": null }, { "color": "#9d782e", "value": 10 }, { "color": "#c85e48", "value": 100 }] } }, "overrides": [] },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "value", "graphMode": "area", "textMode": "value" }
+    },
+    {
+      "type": "stat", "id": 7, "title": "Workers", "description": "Heartbeated within the last 60s.",
+      "datasource": { "type": "prometheus", "uid": "workflow-prometheus" },
+      "targets": [{ "refId": "A", "expr": "max(workflow_workers_active)", "instant": true }],
+      "gridPos": { "h": 5, "w": 3, "x": 18, "y": 1 },
+      "fieldConfig": { "defaults": { "unit": "short", "color": { "mode": "fixed", "fixedColor": "#238b68" } }, "overrides": [] },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "value", "graphMode": "none", "textMode": "value" }
+    },
+    {
+      "type": "stat", "id": 8, "title": "Dead letters", "description": "Unresolved steps parked after exhausting retries.",
+      "datasource": { "type": "prometheus", "uid": "workflow-prometheus" },
+      "targets": [{ "refId": "A", "expr": "max(workflow_dead_letters_open)", "instant": true }],
+      "gridPos": { "h": 5, "w": 3, "x": 21, "y": 1 },
+      "fieldConfig": { "defaults": { "unit": "short", "color": { "mode": "thresholds" }, "thresholds": { "mode": "absolute", "steps": [{ "color": "#238b68", "value": null }, { "color": "#c85e48", "value": 1 }] } }, "overrides": [] },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "value", "graphMode": "none", "textMode": "value" }
+    },
+
+    { "type": "row", "id": 101, "title": "Throughput", "collapsed": false, "gridPos": { "h": 1, "w": 24, "x": 0, "y": 6 } },
+    {
+      "type": "timeseries", "id": 9, "title": "Run submissions / min",
+      "datasource": { "type": "prometheus", "uid": "workflow-prometheus" },
+      "targets": [{ "refId": "A", "expr": "sum by (status) (rate(workflow_runs_submitted_total[5m])) * 60", "legendFormat": "{{status}}" }],
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 7 },
+      "fieldConfig": { "defaults": { "unit": "opm", "custom": { "drawStyle": "line", "lineWidth": 2, "fillOpacity": 12, "showPoints": "never", "stacking": { "mode": "normal" } } }, "overrides": [] },
+      "options": { "legend": { "displayMode": "table", "placement": "bottom", "calcs": ["lastNotNull", "max"] }, "tooltip": { "mode": "multi", "sort": "desc" } }
+    },
+    {
+      "type": "timeseries", "id": 10, "title": "Queue depth",
+      "datasource": { "type": "prometheus", "uid": "workflow-prometheus" },
+      "targets": [{ "refId": "A", "expr": "max(workflow_queue_depth)", "legendFormat": "ready tasks" }],
+      "gridPos": { "h": 8, "w": 6, "x": 12, "y": 7 },
+      "fieldConfig": { "defaults": { "unit": "short", "custom": { "drawStyle": "line", "lineWidth": 2, "fillOpacity": 25, "showPoints": "never" }, "color": { "mode": "fixed", "fixedColor": "#9d782e" } }, "overrides": [] },
+      "options": { "legend": { "displayMode": "list", "placement": "bottom" }, "tooltip": { "mode": "single" } }
+    },
+    {
+      "type": "timeseries", "id": 11, "title": "Steps in flight",
+      "datasource": { "type": "prometheus", "uid": "workflow-prometheus" },
+      "targets": [{ "refId": "A", "expr": "max(workflow_steps_in_flight)", "legendFormat": "leased/running" }],
+      "gridPos": { "h": 8, "w": 6, "x": 18, "y": 7 },
+      "fieldConfig": { "defaults": { "unit": "short", "custom": { "drawStyle": "line", "lineWidth": 2, "fillOpacity": 25, "showPoints": "never" }, "color": { "mode": "fixed", "fixedColor": "#238b68" } }, "overrides": [] },
+      "options": { "legend": { "displayMode": "list", "placement": "bottom" }, "tooltip": { "mode": "single" } }
+    },
+
+    { "type": "row", "id": 102, "title": "Step latency", "collapsed": false, "gridPos": { "h": 1, "w": 24, "x": 0, "y": 15 } },
+    {
+      "type": "timeseries", "id": 12, "title": "Activity execution time",
+      "description": "Wall-clock time per attempt, excluding queue wait.",
+      "datasource": { "type": "prometheus", "uid": "workflow-prometheus" },
+      "targets": [
+        { "refId": "A", "expr": "histogram_quantile(0.50, sum by (le, activity) (rate(workflow_step_duration_seconds_bucket{activity=~\"$activity\"}[5m])))", "legendFormat": "p50 {{activity}}" },
+        { "refId": "B", "expr": "histogram_quantile(0.95, sum by (le, activity) (rate(workflow_step_duration_seconds_bucket{activity=~\"$activity\"}[5m])))", "legendFormat": "p95 {{activity}}" },
+        { "refId": "C", "expr": "histogram_quantile(0.99, sum by (le, activity) (rate(workflow_step_duration_seconds_bucket{activity=~\"$activity\"}[5m])))", "legendFormat": "p99 {{activity}}" }
+      ],
+      "gridPos": { "h": 9, "w": 12, "x": 0, "y": 16 },
+      "fieldConfig": { "defaults": { "unit": "s", "custom": { "drawStyle": "line", "lineWidth": 2, "fillOpacity": 0, "showPoints": "never" } }, "overrides": [{ "matcher": { "id": "byName", "options": "p95 document.extract" }, "properties": [{ "id": "custom.lineWidth", "value": 3 }] }] },
+      "options": { "legend": { "displayMode": "table", "placement": "bottom", "calcs": ["lastNotNull", "max"] }, "tooltip": { "mode": "multi", "sort": "desc" } }
+    },
+    {
+      "type": "timeseries", "id": 13, "title": "Queue wait before lease (p95)",
+      "description": "Headroom signal: rising wait with flat execution time means the worker pool is saturated.",
+      "datasource": { "type": "prometheus", "uid": "workflow-prometheus" },
+      "targets": [
+        { "refId": "A", "expr": "histogram_quantile(0.95, sum by (le, activity) (rate(workflow_step_queue_wait_seconds_bucket{activity=~\"$activity\"}[5m])))", "legendFormat": "p95 {{activity}}" },
+        { "refId": "B", "expr": "histogram_quantile(0.50, sum by (le, activity) (rate(workflow_step_queue_wait_seconds_bucket{activity=~\"$activity\"}[5m])))", "legendFormat": "p50 {{activity}}" }
+      ],
+      "gridPos": { "h": 9, "w": 12, "x": 12, "y": 16 },
+      "fieldConfig": { "defaults": { "unit": "s", "custom": { "drawStyle": "line", "lineWidth": 2, "fillOpacity": 10, "showPoints": "never" } }, "overrides": [] },
+      "options": { "legend": { "displayMode": "table", "placement": "bottom", "calcs": ["lastNotNull", "max"] }, "tooltip": { "mode": "multi", "sort": "desc" } }
+    },
+
+    { "type": "row", "id": 103, "title": "Reliability & recovery", "collapsed": false, "gridPos": { "h": 1, "w": 24, "x": 0, "y": 25 } },
+    {
+      "type": "timeseries", "id": 14, "title": "Attempts / min",
+      "datasource": { "type": "prometheus", "uid": "workflow-prometheus" },
+      "targets": [{ "refId": "A", "expr": "sum by (activity) (rate(workflow_step_attempts_total{activity=~\"$activity\"}[5m])) * 60", "legendFormat": "{{activity}}" }],
+      "gridPos": { "h": 8, "w": 8, "x": 0, "y": 26 },
+      "fieldConfig": { "defaults": { "unit": "opm", "custom": { "drawStyle": "line", "lineWidth": 2, "fillOpacity": 15, "showPoints": "never" } }, "overrides": [] },
+      "options": { "legend": { "displayMode": "table", "placement": "bottom", "calcs": ["lastNotNull"] }, "tooltip": { "mode": "multi", "sort": "desc" } }
+    },
+    {
+      "type": "timeseries", "id": 15, "title": "Failures / min",
+      "datasource": { "type": "prometheus", "uid": "workflow-prometheus" },
+      "targets": [{ "refId": "A", "expr": "sum by (activity) (rate(workflow_step_failures_total{activity=~\"$activity\"}[5m])) * 60", "legendFormat": "{{activity}}" }],
+      "gridPos": { "h": 8, "w": 8, "x": 8, "y": 26 },
+      "fieldConfig": { "defaults": { "unit": "opm", "custom": { "drawStyle": "line", "lineWidth": 2, "fillOpacity": 15, "showPoints": "never" }, "color": { "mode": "palette-classic" } }, "overrides": [] },
+      "options": { "legend": { "displayMode": "table", "placement": "bottom", "calcs": ["lastNotNull"] }, "tooltip": { "mode": "multi", "sort": "desc" } }
+    },
+    {
+      "type": "stat", "id": 16, "title": "Failure ratio",
+      "description": "Failed attempts as a share of all attempts over the last 5 minutes.",
+      "datasource": { "type": "prometheus", "uid": "workflow-prometheus" },
+      "targets": [{ "refId": "A", "expr": "100 * sum(rate(workflow_step_failures_total[5m])) / clamp_min(sum(rate(workflow_step_attempts_total[5m])), 0.001)", "instant": true }],
+      "gridPos": { "h": 8, "w": 8, "x": 16, "y": 26 },
+      "fieldConfig": { "defaults": { "unit": "percent", "decimals": 2, "min": 0, "max": 100, "color": { "mode": "thresholds" }, "thresholds": { "mode": "absolute", "steps": [{ "color": "#238b68", "value": null }, { "color": "#9d782e", "value": 1 }, { "color": "#c85e48", "value": 5 }] } }, "overrides": [] },
+      "options": { "reduceOptions": { "calcs": ["lastNotNull"] }, "colorMode": "value", "graphMode": "area", "textMode": "value" }
+    },
+    {
+      "type": "timeseries", "id": 17, "title": "Leases reclaimed from dead workers",
+      "description": "Non-zero means a worker died mid-step and its task was reassigned — the chaos test drives this panel.",
+      "datasource": { "type": "prometheus", "uid": "workflow-prometheus" },
+      "targets": [{ "refId": "A", "expr": "sum(rate(workflow_leases_reclaimed_total[1m])) * 60", "legendFormat": "reclaimed / min" }],
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 34 },
+      "fieldConfig": { "defaults": { "unit": "opm", "custom": { "drawStyle": "bars", "lineWidth": 1, "fillOpacity": 100, "showPoints": "never" }, "color": { "mode": "fixed", "fixedColor": "#c85e48" } }, "overrides": [] },
+      "options": { "legend": { "displayMode": "table", "placement": "bottom", "calcs": ["sum", "max"] }, "tooltip": { "mode": "single" } }
+    },
+    {
+      "type": "timeseries", "id": 18, "title": "Active workers",
+      "description": "Scale-out and kill events during a chaos run show up here as steps down and back up.",
+      "datasource": { "type": "prometheus", "uid": "workflow-prometheus" },
+      "targets": [{ "refId": "A", "expr": "max(workflow_workers_active)", "legendFormat": "workers" }],
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 34 },
+      "fieldConfig": { "defaults": { "unit": "short", "min": 0, "custom": { "drawStyle": "line", "lineWidth": 2, "fillOpacity": 20, "showPoints": "never", "spanNulls": true }, "color": { "mode": "fixed", "fixedColor": "#5b7fa6" } }, "overrides": [] },
+      "options": { "legend": { "displayMode": "list", "placement": "bottom" }, "tooltip": { "mode": "single" } }
+    }
+  ],
+  "schemaVersion": 39,
+  "version": 1
+}

@@ -1,0 +1,15 @@
+{
+  "name": "document-pipeline",
+  "status": "published",
+  "spec": {
+    "description": "OCR an English, French, or Japanese PDF/image; translate and summarize it.",
+    "concurrencyLimit": 5,
+    "steps": [
+      {"id":"extract","kind":"document.extract","timeout":"5m","retry":{"maxAttempts":3,"initialBackoff":"2s"},"input":{"path":{"$from":"run.input.path"}}},
+      {"id":"translate-en","kind":"document.translate","dependsOn":["extract"],"retry":{"maxAttempts":3,"initialBackoff":"1s"},"input":{"text":{"$from":"extract.text"},"sourceLanguage":{"$from":"extract.detectedLanguage"},"targetLanguage":"en"}},
+      {"id":"translate-fr","kind":"document.translate","dependsOn":["extract"],"retry":{"maxAttempts":3,"initialBackoff":"1s"},"input":{"text":{"$from":"extract.text"},"sourceLanguage":{"$from":"extract.detectedLanguage"},"targetLanguage":"fr"}},
+      {"id":"translate-ja","kind":"document.translate","dependsOn":["extract"],"retry":{"maxAttempts":3,"initialBackoff":"1s"},"input":{"text":{"$from":"extract.text"},"sourceLanguage":{"$from":"extract.detectedLanguage"},"targetLanguage":"ja"}},
+      {"id":"summarize","kind":"document.summarize","dependsOn":["translate-en","translate-fr","translate-ja"],"retry":{"maxAttempts":2,"initialBackoff":"1s"},"input":{"text":{"$from":"extract.text"},"language":{"$from":"extract.detectedLanguage"}}}
+    ]
+  }
+}
