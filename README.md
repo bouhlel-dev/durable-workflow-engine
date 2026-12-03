@@ -1,6 +1,19 @@
 # Durable Workflow Engine
 
-Self-hosted, PostgreSQL-backed execution for versioned DAG workflows. The dashboard includes a code-equivalent drag-and-drop pipeline editor.
+A production-oriented, self-hosted **durable workflow engine** for defining and running versioned DAG workflows as code. It provides crash-safe execution, resumable state, horizontally scalable workers, and a React control plane for operating runs in real time.
+
+## Overview
+
+This monorepo implements an end-to-end workflow platform:
+
+- **Workflow definitions as code** - versioned workflow specs with steps, dependencies (DAG), retries, timeouts, backoff, and per-workflow concurrency limits.
+- **Durable execution state** - PostgreSQL is the source of truth; step/run transitions are persisted as an append-only event log (`run_events`) with projections for fast reads.
+- **Crash-safe workers** - workers claim tasks with `FOR UPDATE SKIP LOCKED`, heartbeat leases, and reclaim expired leases so dead workers’ tasks are reassigned without duplicate completion.
+- **Exactly-once completion semantics** - lease-fenced commits and per-step idempotency keys prevent duplicate side effects on retries/recovery.
+- **Operational controls** - REST API for publish/run/cancel/retry, cron schedules and delayed starts, dead-letter queue, artifact upload, and manual recovery actions.
+- **Observability built in** - OpenTelemetry traces per run (Tempo), Prometheus metrics, and a preloaded Grafana dashboard.
+- **Dashboard UI** - React + TypeScript app with run list, step timeline/logs/trace views, retry/cancel actions, worker/DLQ/schedule pages, and EN/FR/JA UI switcher.
+- **Demo pipeline** - multilingual document pipeline: PDF/image upload → OCR (eng/fra/jpn, including Japanese) → language detection → translation to the other two languages via LLM (with deterministic offline fallback) → summary → stored results.
 
 ```mermaid
 flowchart LR
