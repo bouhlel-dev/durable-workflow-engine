@@ -68,18 +68,35 @@ See [docs/architecture.md](docs/architecture.md) and [BENCHMARKS.md](BENCHMARKS.
 
 ## Screenshots
 
-| Dashboard | Runs |
-|---|---|
-| ![Dashboard home](screenshots/01-dashboard-home.jpg) | ![Runs](screenshots/04-dashboard-runs.jpg) |
+### Dashboard Home
+![Dashboard home](screenshots/01-dashboard-home.jpg)
 
-| Dead letters | Schedules | Workers |
-|---|---|---|
-| ![Dead letters](screenshots/05-dashboard-deadletters.jpg) | ![Schedules](screenshots/06-dashboard-schedules.jpg) | ![Workers](screenshots/07-dashboard-workers.jpg) |
+### Runs
+![Runs](screenshots/04-dashboard-runs.jpg)
 
-| Observability | Pipelines |
-|---|---|
-| ![Observability](screenshots/08-dashboard-observability.jpg) | ![Pipelines](screenshots/09-dashboard-pipelines.jpg) |
+### Dead Letters
+![Dead letters](screenshots/05-dashboard-deadletters.jpg)
 
-| Grafana dashboard | Prometheus targets |
-|---|---|
-| ![Grafana](screenshots/10-grafana-dashboard.jpg) | ![Prometheus targets](screenshots/11-prometheus-targets.jpg) |
+### Schedules
+![Schedules](screenshots/06-dashboard-schedules.jpg)
+
+### Workers
+![Workers](screenshots/07-dashboard-workers.jpg)
+
+### Observability
+![Observability](screenshots/08-dashboard-observability.jpg)
+
+### Pipelines
+![Pipelines](screenshots/09-dashboard-pipelines.jpg)
+
+### Grafana Dashboard
+![Grafana dashboard](screenshots/10-grafana-dashboard.jpg)
+
+### Prometheus Targets
+![Prometheus targets](screenshots/11-prometheus-targets.jpg)
+
+### Runs After Smoke Test
+![Runs after smoke test](screenshots/12-dashboard-runs-after-smoke.jpg)
+
+### Grafana Dashboard (After Smoke)
+![Grafana dashboard after smoke](screenshots/13-grafana-dashboard-after-smoke.jpg)
